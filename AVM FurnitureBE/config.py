@@ -2,17 +2,23 @@ import os
 from datetime import timedelta
 
 class Config:
-    # MySQL configuration (override with environment variables if needed)
-    MYSQL_USER = os.environ.get('MYSQL_USER', 'root')
-    MYSQL_PASSWORD = os.environ.get('MYSQL_PASSWORD', 'jaikeerthi07a')
-    MYSQL_HOST = os.environ.get('MYSQL_HOST', 'localhost')
-    MYSQL_PORT = os.environ.get('MYSQL_PORT', '3306')
-    MYSQL_DB = os.environ.get('MYSQL_DB', 'avm_furniture')
-
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        'DATABASE_URL',
-        f'mysql+pymysql://{MYSQL_USER}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DB}'
-    )
+    # On Vercel, use SQLite in /tmp so the demo runs 24/7 with no external DB needed.
+    # Locally, use MySQL (override with environment variables if needed).
+    if os.environ.get('VERCEL'):
+        SQLALCHEMY_DATABASE_URI = os.environ.get(
+            'DATABASE_URL',
+            'sqlite:////tmp/avm_furniture.db'
+        )
+    else:
+        MYSQL_USER = os.environ.get('MYSQL_USER', 'root')
+        MYSQL_PASSWORD = os.environ.get('MYSQL_PASSWORD', 'jaikeerthi07a')
+        MYSQL_HOST = os.environ.get('MYSQL_HOST', 'localhost')
+        MYSQL_PORT = os.environ.get('MYSQL_PORT', '3306')
+        MYSQL_DB = os.environ.get('MYSQL_DB', 'avm_furniture')
+        SQLALCHEMY_DATABASE_URI = os.environ.get(
+            'DATABASE_URL',
+            f'mysql+pymysql://{MYSQL_USER}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DB}'
+        )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # File upload configuration

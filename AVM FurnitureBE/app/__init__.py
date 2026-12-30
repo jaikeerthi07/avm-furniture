@@ -36,7 +36,12 @@ def create_app():
     CORS(
         app,
         supports_credentials=True,
-        origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        origins=[
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "https://avm-furniture.vercel.app",
+            "http://avm-furniture.vercel.app",
+        ],
         methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
         allow_headers=["Content-Type", "Authorization", "X-Requested-With", "Accept", "Origin"],
         expose_headers=["Content-Type", "Authorization", "Content-Disposition"],
