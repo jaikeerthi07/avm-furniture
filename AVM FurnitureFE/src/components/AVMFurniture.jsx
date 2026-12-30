@@ -1991,14 +1991,53 @@ const Bill = () => {
         </script></body>`
       );
 
-      const printWindow = window.open('', '_blank');
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      iframe.style.visibility = 'hidden';
+      document.body.appendChild(iframe);
 
-      if (printWindow) {
-        printWindow.document.open();
-        printWindow.document.write(billHTML);
-        printWindow.document.close();
+      const cleanBillHTML = billHTML
+        .replace(/window\.close\(\);?/g, '')
+        .replace(/window\.print\(\);?/g, '');
+
+      const iframeDoc = iframe.contentWindow?.document;
+      if (iframeDoc) {
+        iframeDoc.open();
+        iframeDoc.write(cleanBillHTML);
+        iframeDoc.close();
+
+        const triggerPrint = () => {
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          } catch (printErr) {
+            console.error('Print failed:', printErr);
+            setError('Unable to open print dialog. Please try again.');
+            setTimeout(() => setError(''), 3000);
+          } finally {
+            setTimeout(() => {
+              if (iframe.parentNode) {
+                iframe.parentNode.removeChild(iframe);
+              }
+            }, 2000);
+          }
+        };
+
+        if (iframe.contentWindow.document.readyState === 'complete') {
+          setTimeout(triggerPrint, 300);
+        } else {
+          iframe.onload = () => setTimeout(triggerPrint, 300);
+        }
       } else {
-        setError('Pop-up blocked! Please allow pop-ups for this site to print.');
+        if (iframe.parentNode) {
+          iframe.parentNode.removeChild(iframe);
+        }
+        setError('Unable to open print dialog. Please try again.');
         setTimeout(() => setError(''), 3000);
       }
     }
