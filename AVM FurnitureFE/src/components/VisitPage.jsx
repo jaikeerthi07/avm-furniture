@@ -183,6 +183,7 @@ const VisitBillPage = () => {
           logo: null,
           logoUrl: "/avm-logo.png"
         });
+        await fetchBills();
       }
     } catch (err) {
       console.error('Error fetching companies:', err);
@@ -198,6 +199,7 @@ const VisitBillPage = () => {
         logo: null,
         logoUrl: "/avm-logo.png"
       });
+      await fetchBills();
     } finally {
       setLoadingCompany(false);
     }
