@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import logo from "./assets/avm-logo.png";
 import { API_BASE_URL } from "./utils/api";
 
 const Login = () => {
@@ -138,7 +137,7 @@ const Login = () => {
     <div style={styles.container}>
       <form style={styles.form} onSubmit={handleSubmit}>
         <div style={styles.logoContainer}>
-          <img src={logo} alt="AVM Furniture Logo" style={styles.logo} />
+          <img src="/image.png" alt="AVM Furniture Logo" style={styles.logo} />
         </div>
         <h2 style={styles.title}>AVM Furniture</h2>
         <p style={styles.subtitle}>Please login to continue</p>

@@ -93,6 +93,20 @@ const Bill = () => {
   // Refs
   const billPaperRef = useRef(null);
   const downloadLinkRef = useRef(null);
+  const [logoDataUrl, setLogoDataUrl] = useState('');
+
+  useEffect(() => {
+    fetch('/avm-logo.png')
+      .then((res) => res.blob())
+      .then((blob) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (reader.result) setLogoDataUrl(reader.result);
+        };
+        reader.readAsDataURL(blob);
+      })
+      .catch(() => {});
+  }, []);
 
 
 
@@ -429,10 +443,11 @@ const Bill = () => {
       borderRadius: '2px',
       width: '100%',
       margin: '0 auto',
-      fontFamily: "Arial, Helvetica, sans-serif",
+      fontFamily: "'Courier New', Courier, monospace",
       fontSize: '11px',
       lineHeight: '1.35',
-      color: '#111827',
+      color: '#000000',
+      fontWeight: '600',
     },
     billHeader: {
       textAlign: 'center',
@@ -877,20 +892,10 @@ const Bill = () => {
     setTimeout(() => setSuccess(''), 2000);
   };
 
-  // Generate random bill number (for display only, backend will generate unique)
+  // Generate simple bill number (for display only, backend will assign sequential number)
   const generateBillNumber = () => {
-    const now = new Date();
-    const year = now.getFullYear().toString().slice(-2);
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-
-    const randomChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let random = '';
-    for (let i = 0; i < 8; i++) {
-      random += randomChars.charAt(Math.floor(Math.random() * randomChars.length));
-    }
-
-    setBillNumber(`BT-${year}${month}${day}-${random}`);
+    const num = Math.floor(1001 + Math.random() * 8999);
+    setBillNumber(String(num));
   };
 
   // Update date and time
@@ -1649,14 +1654,25 @@ const Bill = () => {
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
+            @page {
+              size: A4 portrait;
+              margin: 10mm;
+            }
             body {
               margin: 0;
-              padding: 20px;
-              font-family: Arial, Helvetica, sans-serif;
+              padding: 16px;
+              font-family: 'Courier New', Courier, monospace;
               font-size: 12px;
+              font-weight: 600;
               line-height: 1.35;
               background: #fff;
-              color: #111;
+              color: #000;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            @media print {
+              body { padding: 0; }
+              #billPaper { max-width: 100%; }
             }
             #billPaper {
               width: 100%;
@@ -1666,46 +1682,42 @@ const Bill = () => {
               border: 1.5px solid #111;
               background: #fff;
             }
-            .top-meta {
+            .top-header {
+              text-align: center;
+              margin-bottom: 10px;
+            }
+            .top-header img {
+              width: 78px;
+              height: 66px;
+              object-fit: contain;
+              margin: 0 auto 4px auto;
+              display: block;
+            }
+            .top-header h1 {
+              font-family: 'Courier New', Courier, monospace;
+              font-size: 16px;
+              font-weight: 800;
+              margin-bottom: 3px;
+            }
+            .top-header p {
+              font-size: 11px;
+              color: #000;
+              font-weight: 600;
+              margin: 1px 0;
+              line-height: 1.3;
+            }
+            .bill-meta-box {
+              border-top: 1px dashed #111;
+              border-bottom: 1px dashed #111;
+              padding: 6px 0;
+              margin: 8px 0 10px 0;
+              font-size: 11px;
+            }
+            .bill-meta-line {
               display: flex;
               justify-content: space-between;
-              align-items: flex-start;
-              font-size: 10px;
-              font-weight: 700;
-              margin-bottom: 6px;
-            }
-            .cashbill-title {
-              font-size: 12px;
-              font-weight: 800;
-              letter-spacing: 0.8px;
-              text-decoration: underline;
-            }
-            .cell-right { text-align: right; line-height: 1.25; }
-            .brand-row {
-              display: flex;
-              align-items: center;
-              gap: 12px;
-              border-bottom: 1.5px solid #111;
-              padding-bottom: 8px;
-              margin-bottom: 8px;
-            }
-            .brand-text { flex: 1; text-align: center; }
-            .brand-text h1 {
-              font-size: 17px;
-              font-weight: 800;
-              letter-spacing: 0.4px;
               margin-bottom: 2px;
             }
-            .brand-sub { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
-            .brand-addr { font-size: 10px; font-weight: 600; }
-            .bill-meta-row {
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              margin-bottom: 8px;
-              font-size: 12px;
-            }
-            .bill-no-val { font-size: 16px; font-weight: 800; margin-left: 6px; }
             .party-grid {
               display: grid;
               grid-template-columns: 1.2fr 0.9fr 1.4fr;
@@ -1724,7 +1736,7 @@ const Bill = () => {
               font-size: 9px;
               font-weight: 700;
               text-transform: uppercase;
-              color: #444;
+              color: #000;
               margin-bottom: 2px;
             }
             .party-cell-value {
@@ -1754,7 +1766,7 @@ const Bill = () => {
             .col-p { width: 34px; text-align: center; }
             .empty-row td { height: 22px; }
             .summary-label { text-align: right; font-weight: 700; }
-            .total-row td { font-weight: 800; font-size: 12px; background: #f9fafb; }
+            .total-row td { font-weight: 700; font-size: 11px; background: #f9fafb; }
             .footer-row {
               display: flex;
               justify-content: space-between;
@@ -1767,36 +1779,39 @@ const Bill = () => {
             .payment-note {
               margin-top: 8px;
               padding-top: 6px;
-              border-top: 1px dashed #999;
+              border-top: 1px dashed #333;
               font-size: 10px;
+              font-weight: 600;
               display: flex;
               justify-content: space-between;
-              color: #444;
+              color: #000;
             }
           </style>
         </head>
         <body>
           <div id="billPaper">
-            <div class="top-meta">
-              <div></div>
-              <div class="cashbill-title">CASHBILL</div>
-              <div class="cell-right">
-                <div>Cell No : ${shopDetails.phone}</div>
-              </div>
+            <div class="top-header">
+              <img src="${logoDataUrl || `${window.location.origin}/avm-logo.png`}" alt="AVM Furniture Logo" />
+              <h1>${shopDetails.name}</h1>
+              <p>${shopDetails.subtitle || 'All Types of Wooden & Steel Furnitures'}</p>
+              <p>${shopDetails.address}</p>
+              <p>${shopDetails.city}</p>
+              <p>Phone: ${shopDetails.phone}</p>
             </div>
 
-            <div class="brand-row">
-              <img src="${window.location.origin}/avm-logo.png" alt="AVM Furniture Logo" style="width: 56px; height: 48px; object-fit: contain; flex-shrink: 0;" />
-              <div class="brand-text">
-                <h1>${shopDetails.name}</h1>
-                <div class="brand-sub">${shopDetails.subtitle || 'All Types of Wooden & Steel Furnitures'}</div>
-                <div class="brand-addr">${shopDetails.address} ${shopDetails.city}</div>
+            <div class="bill-meta-box">
+              <div class="bill-meta-line">
+                <span>Bill No:</span>
+                <span><strong>${billNumber}</strong></span>
               </div>
-            </div>
-
-            <div class="bill-meta-row">
-              <div>No. <span class="bill-no-val">${billNumber}</span></div>
-              <div>Date: <span style="border-bottom: 1px dotted #111; padding: 0 8px;">${currentDate}</span></div>
+              <div class="bill-meta-line">
+                <span>Date:</span>
+                <span>${currentDate}</span>
+              </div>
+              <div class="bill-meta-line">
+                <span>Time:</span>
+                <span>${currentTime}</span>
+              </div>
             </div>
 
             <div class="party-grid">
@@ -1869,7 +1884,7 @@ const Bill = () => {
                   </tr>
                 ` : ''}
                 <tr class="total-row">
-                  <td colspan="3" class="summary-label">ToTAL</td>
+                  <td colspan="3" class="summary-label">TOTAL</td>
                   <td class="col-rs">${totalRs}</td>
                   <td class="col-p">${totalP}</td>
                 </tr>
@@ -1946,203 +1961,41 @@ const Bill = () => {
     const savedData = await saveBillToDatabase();
 
     if (savedData) {
-      // Then print
-      // Get the bill content
-      const billContent = billPaperRef.current.outerHTML;
+      const billHTML = generateBillHTML().replace(
+        '</body>',
+        `<script>
+          window.onload = function() {
+            var imgs = Array.prototype.slice.call(document.images || []);
+            var pending = imgs.filter(function(img) { return !img.complete; });
+            function triggerPrint() {
+              setTimeout(function() {
+                window.print();
+                setTimeout(function() {
+                  window.close();
+                }, 500);
+              }, 200);
+            }
+            if (pending.length === 0) {
+              triggerPrint();
+            } else {
+              var done = 0;
+              pending.forEach(function(img) {
+                img.onload = img.onerror = function() {
+                  done++;
+                  if (done >= pending.length) triggerPrint();
+                };
+              });
+              setTimeout(triggerPrint, 2000);
+            }
+          };
+        </script></body>`
+      );
 
-      // Create a new window for printing
       const printWindow = window.open('', '_blank');
 
       if (printWindow) {
-        printWindow.document.write(`
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <title>Bill - ${billNumber}</title>
-              <meta charset="UTF-8">
-              <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              <style>
-                * {
-                  margin: 0;
-                  padding: 0;
-                  box-sizing: border-box;
-                  border: none;
-                  background: none;
-                  box-shadow: none;
-                  outline: none;
-                }
-                
-                body {
-                  margin: 0;
-                  padding: 0;
-                  width: 80mm;
-                  font-family: 'Courier New', monospace;
-                  font-size: 11px;
-                  line-height: 1.3;
-                  background: white;
-                }
-                
-                #billPaper {
-                  width: 280px;
-                  margin: 0 auto;
-                  padding: 12px;
-                  background: white;
-                  border: none;
-                }
-                
-                .bill-header {
-                  text-align: center;
-                  margin-bottom: 12px;
-                  padding-bottom: 8px;
-                  border-bottom: 1px dashed #000 !important;
-                }
-                
-                .bill-info {
-                  margin: 10px 0;
-                  padding: 6px 0;
-                  border-top: 1px dashed #000 !important;
-                  border-bottom: 1px dashed #000 !important;
-                }
-                
-                .customer-section {
-                  margin: 10px 0;
-                  padding: 6px;
-                  border: 1px solid #ddd !important;
-                }
-                
-                .customer-row {
-                  display: flex;
-                  justify-content: space-between;
-                  margin-bottom: 3px;
-                  font-size: 10px;
-                }
-                
-                .customer-type-badge {
-                  padding: 2px 6px;
-                  border-radius: 3px;
-                  font-size: 9px;
-                  font-weight: bold;
-                }
-                
-                .internal-badge {
-                  background: #cce5ff !important;
-                  color: #004085 !important;
-                }
-                
-                .external-badge {
-                  background: #fff3cd !important;
-                  color: #856404 !important;
-                }
-                
-                .vehicle-section {
-                  margin: 8px 0;
-                  padding: 6px;
-                  border: 1px solid #ddd !important;
-                }
-                
-                .vehicle-row {
-                  display: flex;
-                  justify-content: space-between;
-                  margin-bottom: 4px;
-                  font-size: 10px;
-                }
-                
-                .bill-items-header {
-                  display: grid;
-                  grid-template-columns: 2fr 1fr 1fr 1.5fr;
-                  font-weight: bold;
-                  padding: 4px 0;
-                  border-bottom: 1px solid #000 !important;
-                  font-size: 10px;
-                }
-                
-                .bill-item {
-                  display: grid;
-                  grid-template-columns: 2fr 1fr 1fr 1.5fr;
-                  padding: 3px 0;
-                  border-bottom: 1px dotted #000 !important;
-                  font-size: 9px;
-                }
-                
-                .bill-summary {
-                  margin: 10px 0;
-                  padding: 8px 0;
-                  border-top: 1px solid #000 !important;
-                }
-                
-                .summary-row {
-                  display: flex;
-                  justify-content: space-between;
-                  margin-bottom: 3px;
-                  font-size: 10px;
-                }
-                
-                .summary-row-total {
-                  font-weight: bold;
-                  font-size: 12px;
-                  border-top: 1px dashed #000 !important;
-                  padding-top: 6px;
-                  margin-top: 6px;
-                }
-                
-                .bill-footer {
-                  text-align: center;
-                  margin-top: 15px;
-                  padding-top: 10px;
-                  border-top: 1px dashed #000 !important;
-                  font-size: 8px;
-                }
-                
-                .created-by {
-                  margin-top: 8px;
-                  padding-top: 5px;
-                  border-top: 1px dotted #000 !important;
-                  font-size: 8px;
-                  text-align: center;
-                }
-                
-                input, select, button, textarea {
-                  display: none !important;
-                }
-                
-                .payment-section {
-                  display: none !important;
-                }
-                
-                .discount-section {
-                  display: none !important;
-                }
-                
-                * {
-                  background: white !important;
-                  color: black !important;
-                  -webkit-print-color-adjust: exact;
-                  print-color-adjust: exact;
-                }
-                
-                @page {
-                  size: 80mm auto;
-                  margin: 0;
-                }
-              </style>
-            </head>
-            <body>
-              ${billContent}
-              <script>
-                window.onload = function() {
-                  // Small delay to ensure styles are applied
-                  setTimeout(function() {
-                    window.print();
-                    // Close after print dialog is handled
-                    setTimeout(function() {
-                      window.close();
-                    }, 500);
-                  }, 300);
-                };
-              </script>
-            </body>
-          </html>
-        `);
+        printWindow.document.open();
+        printWindow.document.write(billHTML);
         printWindow.document.close();
       } else {
         setError('Pop-up blocked! Please allow pop-ups for this site to print.');
@@ -2630,56 +2483,49 @@ const Bill = () => {
             id="billPaper"
             ref={billPaperRef}
           >
-            {/* Top Meta Row: CASHBILL | Cell No */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', fontSize: '9.5px', fontWeight: '700', marginBottom: '6px' }}>
-              <div></div>
-              <div style={{ fontSize: '11px', fontWeight: '800', letterSpacing: '0.8px', textDecoration: 'underline' }}>CASHBILL</div>
-              <div style={{ textAlign: 'right', lineHeight: '1.25' }}>
-                <div>Cell No : {shopDetails.phone}</div>
+            {/* Top Header matching reference */}
+            <div style={{ textAlign: 'center', marginBottom: '8px', color: '#000000' }}>
+              <img src="/avm-logo.png" alt="AVM Furniture Logo" style={{ width: '74px', height: '64px', objectFit: 'contain', margin: '0 auto 4px auto', display: 'block' }} />
+              <div style={{ fontSize: '14px', fontWeight: '800', color: '#000000', marginBottom: '2px' }}>
+                {shopDetails.name}
               </div>
+              <div style={{ fontSize: '10px', fontWeight: '600', color: '#000000', marginBottom: '1px' }}>
+                {shopDetails.subtitle || 'All Types of Wooden & Steel Furnitures'}
+              </div>
+              <div style={{ fontSize: '10px', fontWeight: '600', color: '#000000' }}>{shopDetails.address}</div>
+              <div style={{ fontSize: '10px', fontWeight: '600', color: '#000000' }}>{shopDetails.city}</div>
+              <div style={{ fontSize: '10px', fontWeight: '600', color: '#000000' }}>Phone: {shopDetails.phone}</div>
             </div>
 
-            {/* Brand Header with AVM Logo */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', borderBottom: '1.5px solid #1e293b', paddingBottom: '8px', marginBottom: '8px' }}>
-              <img src="/avm-logo.png" alt="AVM Furniture Logo" style={{ width: '52px', height: '44px', objectFit: 'contain', flexShrink: 0 }} />
-              <div style={{ flex: 1, textAlign: 'center' }}>
-                <div style={{ fontSize: '14px', fontWeight: '800', letterSpacing: '0.3px', color: '#111827' }}>
-                  {shopDetails.name}
-                </div>
-                <div style={{ fontSize: '10px', fontWeight: '700', color: '#1f2937', marginTop: '1px' }}>
-                  {shopDetails.subtitle || 'All Types of Wooden & Steel Furnitures'}
-                </div>
-                <div style={{ fontSize: '9.5px', fontWeight: '600', color: '#374151', marginTop: '1px' }}>
-                  {shopDetails.address} {shopDetails.city}
-                </div>
+            {/* Bill No, Date, Time */}
+            <div style={{ borderTop: '1px dashed #1e293b', borderBottom: '1px dashed #1e293b', padding: '5px 0', margin: '6px 0 8px 0', fontSize: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
+                <span>Bill No:</span>
+                <span style={{ fontWeight: '700' }}>{billNumber}</span>
               </div>
-            </div>
-
-            {/* Bill No & Date */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', fontSize: '11px' }}>
-              <div>
-                <span style={{ fontWeight: '600' }}>No.</span>
-                <span style={{ fontSize: '14px', fontWeight: '800', marginLeft: '6px', color: '#111827' }}>{billNumber}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
+                <span>Date:</span>
+                <span>{currentDate}</span>
               </div>
-              <div>
-                <span style={{ fontWeight: '600' }}>Date: </span>
-                <span style={{ borderBottom: '1px dotted #1e293b', padding: '0 6px', fontWeight: '600' }}>{currentDate}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Time:</span>
+                <span>{currentTime}</span>
               </div>
             </div>
 
             {/* Customer Details: Messes Sri. | Phone No. | Address in separate columns */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.9fr 1.4fr', border: '1px solid #1e293b', marginBottom: '8px', fontSize: '10px' }}>
-              <div style={{ padding: '4px 6px', borderRight: '1px solid #1e293b' }}>
-                <div style={{ fontSize: '8.5px', fontWeight: '700', textTransform: 'uppercase', color: '#4b5563', marginBottom: '1px' }}>Messes Sri.</div>
-                <div style={{ fontWeight: '600', wordBreak: 'break-word' }}>{customerName || '-'}</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.9fr 1.4fr', border: '1px solid #000000', marginBottom: '8px', fontSize: '10px', color: '#000000' }}>
+              <div style={{ padding: '4px 6px', borderRight: '1px solid #000000' }}>
+                <div style={{ fontSize: '8.5px', fontWeight: '700', textTransform: 'uppercase', color: '#000000', marginBottom: '1px' }}>Messes Sri.</div>
+                <div style={{ fontWeight: '700', wordBreak: 'break-word' }}>{customerName || '-'}</div>
               </div>
-              <div style={{ padding: '4px 6px', borderRight: '1px solid #1e293b' }}>
-                <div style={{ fontSize: '8.5px', fontWeight: '700', textTransform: 'uppercase', color: '#4b5563', marginBottom: '1px' }}>Phone No.</div>
-                <div style={{ fontWeight: '600', wordBreak: 'break-word' }}>{customerPhone || '-'}</div>
+              <div style={{ padding: '4px 6px', borderRight: '1px solid #000000' }}>
+                <div style={{ fontSize: '8.5px', fontWeight: '700', textTransform: 'uppercase', color: '#000000', marginBottom: '1px' }}>Phone No.</div>
+                <div style={{ fontWeight: '700', wordBreak: 'break-word' }}>{customerPhone || '-'}</div>
               </div>
               <div style={{ padding: '4px 6px' }}>
-                <div style={{ fontSize: '8.5px', fontWeight: '700', textTransform: 'uppercase', color: '#4b5563', marginBottom: '1px' }}>Address</div>
-                <div style={{ fontWeight: '600', wordBreak: 'break-word' }}>{customerAddress || '-'}</div>
+                <div style={{ fontSize: '8.5px', fontWeight: '700', textTransform: 'uppercase', color: '#000000', marginBottom: '1px' }}>Address</div>
+                <div style={{ fontWeight: '700', wordBreak: 'break-word' }}>{customerAddress || '-'}</div>
               </div>
             </div>
 
@@ -2773,13 +2619,13 @@ const Bill = () => {
                   </tr>
                 )}
                 <tr>
-                  <td colSpan={3} style={{ border: '1px solid #1e293b', padding: '5px 6px', fontSize: '11px', fontWeight: '800', textAlign: 'right', background: '#f9fafb' }}>
-                    ToTAL
+                  <td colSpan={3} style={{ border: '1px solid #1e293b', padding: '4px 6px', fontSize: '10px', fontWeight: '700', textAlign: 'right', background: '#f9fafb' }}>
+                    TOTAL
                   </td>
-                  <td style={{ border: '1px solid #1e293b', padding: '5px 4px', fontSize: '11px', fontWeight: '800', textAlign: 'right', background: '#f9fafb' }}>
+                  <td style={{ border: '1px solid #1e293b', padding: '4px', fontSize: '10px', fontWeight: '700', textAlign: 'right', background: '#f9fafb' }}>
                     {total.toFixed(2).split('.')[0]}
                   </td>
-                  <td style={{ border: '1px solid #1e293b', padding: '5px 4px', fontSize: '11px', fontWeight: '800', textAlign: 'center', background: '#f9fafb' }}>
+                  <td style={{ border: '1px solid #1e293b', padding: '4px', fontSize: '10px', fontWeight: '700', textAlign: 'center', background: '#f9fafb' }}>
                     {total.toFixed(2).split('.')[1]}
                   </td>
                 </tr>

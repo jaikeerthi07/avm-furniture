@@ -13,26 +13,12 @@ from dateutil.relativedelta import relativedelta  # Add this import for warranty
 billing_bp = Blueprint("billing_bp", __name__)
 
 def generate_unique_bill_number():
-    """Generate a unique random bill number"""
-    while True:
-        # Format: BT-YYMMDD-XXXXXXXX (BT = Brain Tech)
-        now = datetime.now()
-        year = str(now.year)[-2:]
-        month = str(now.month).zfill(2)
-        day = str(now.day).zfill(2)
-        
-        # Generate 8 random alphanumeric characters
-        random_chars = ''.join(random.choices(
-            string.ascii_uppercase + string.digits, 
-            k=8
-        ))
-        
-        bill_number = f"BT-{year}{month}{day}-{random_chars}"
-        
-        # Check if this number already exists
-        existing = Bill.query.filter_by(bill_number=bill_number).first()
-        if not existing:
-            return bill_number
+    """Generate a simple sequential bill number (e.g., 1001, 1002, ...)"""
+    last_bill = Bill.query.order_by(Bill.id.desc()).first()
+    next_num = 1001 + (last_bill.id if last_bill else 0)
+    while Bill.query.filter_by(bill_number=str(next_num)).first():
+        next_num += 1
+    return str(next_num)
 
 
 # ------------------ SEARCH PRODUCTS FOR BILLING ------------------

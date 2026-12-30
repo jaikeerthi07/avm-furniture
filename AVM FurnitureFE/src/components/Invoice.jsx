@@ -928,8 +928,6 @@ const InvoicePage = () => {
             <div class="header-spacer"></div>
           </div>
           
-          <div class="document-title">TAX INVOICE</div>
-          
           <div class="details-container">
             <div class="left-details">
               <div class="detail-box">
