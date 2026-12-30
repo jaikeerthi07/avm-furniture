@@ -2,13 +2,22 @@ import os
 from datetime import timedelta
 
 class Config:
-    # On Vercel, use SQLite in /tmp so the demo runs 24/7 with no external DB needed.
+    # On Vercel, use the connected Postgres database (DATABASE_URL / POSTGRES_URL),
+    # falling back to SQLite in /tmp only if no database URL is configured.
     # Locally, use MySQL (override with environment variables if needed).
     if os.environ.get('VERCEL'):
-        SQLALCHEMY_DATABASE_URI = os.environ.get(
-            'DATABASE_URL',
-            'sqlite:////tmp/avm_furniture.db'
+        db_url = (
+            os.environ.get('DATABASE_URL')
+            or os.environ.get('POSTGRES_URL')
+            or 'sqlite:////tmp/avm_furniture.db'
         )
+        if db_url.startswith('postgres://'):
+            db_url = db_url.replace('postgres://', 'postgresql://', 1)
+        SQLALCHEMY_DATABASE_URI = db_url
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            'pool_pre_ping': True,
+            'pool_recycle': 300,
+        }
     else:
         MYSQL_USER = os.environ.get('MYSQL_USER', 'root')
         MYSQL_PASSWORD = os.environ.get('MYSQL_PASSWORD', 'jaikeerthi07a')
