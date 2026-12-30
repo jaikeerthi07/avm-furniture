@@ -248,12 +248,12 @@ const VisitBillPage = () => {
         queryParams += `&company_id=${selectedCompanyId}`;
       }
       
-      // Try different possible endpoints
+      // Try different possible endpoints (relative to api baseURL)
       const endpoints = [
-        `${API_BASE_URL}/billing/bills${queryParams}`,
-        `${API_BASE_URL}/bills${queryParams}`,
-        `${API_BASE_URL}/visit-bills${queryParams}`,
-        `${API_BASE_URL}/billing/visit-bills${queryParams}`
+        `/billing/bills${queryParams}`,
+        `/bills${queryParams}`,
+        `/visit-bills${queryParams}`,
+        `/billing/visit-bills${queryParams}`
       ];
       
       let response = null;
