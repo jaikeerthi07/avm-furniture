@@ -9,9 +9,10 @@ import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { formatDate } from "../utils/dateUtils";
 
-const API_URL = "http://localhost:5000/api/products";
-const SUPPLIER_API_URL = "http://localhost:5000/api";
-const BILLING_API_URL = "http://localhost:5000/api/billing";
+const ORIGIN = process.env.REACT_APP_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5000');
+const API_URL = `${ORIGIN}/api/products`;
+const SUPPLIER_API_URL = `${ORIGIN}/api`;
+const BILLING_API_URL = `${ORIGIN}/api/billing`;
 
 export default function ItemsPage() {
   const [items, setItems] = useState([]);
